@@ -191,6 +191,18 @@ subs :
   - name : Motion Planning
     subs :
     - name : driving_planner
+      subs :
+      - name : lattice_trajectory_gen
+        cmd  : roslaunch driving_planner lattice_trajectory_gen.launch
+        param: lane_follower_trajgen
+        gui  :
+          velocity:
+            depend : param_flag
+          lookahead_threshold:
+            depend : param_flag
+          stat_topic : [ lf ]
+      - name : lattice_twist_convert
+        cmd  : rosrun driving_planner lattice_twist_convert
 
     - name : waypoint_maker
       subs :
@@ -222,7 +234,7 @@ subs :
        - name : collision_avoid
          cmd  : roslaunch waypoint_follower collision_avoid.launch  
        - name : twist_through
-         cmd  : roslaunch waypoint_follower twist_through  
+         cmd  : rosrun waypoint_follower twist_through  
        - name : wf_simulator
          cmd  : roslaunch waypoint_follower wf_simulator.launch
          param: wf_simulator  
@@ -550,6 +562,31 @@ params :
       kind    : checkbox
       v       : False
       rosparam: /pure_pursuit/sim_mode
+  - name  : lane_follower_trajgen
+    topic : /config/lane_follower
+    msg   : ConfigLaneFollower
+    vars  :
+    - name  : param_flag
+      kind  : radio_box
+      choices:
+      - Waypoint
+      - Dialog
+      v     : 1
+    - name  : velocity
+      label : Velocity
+      min   : 0
+      max   : 60
+      v     : 5.0
+    - name  : lookahead_threshold
+      label : Lookahead Threshold
+      min   : 0
+      max   : 30
+      v     : 4.0
+    - name    : sim_mode
+      label   : 'Simulation Mode'
+      kind    : checkbox
+      v       : False
+      rosparam: /lattice_trajectory_gen/sim_mode
   - name  : wf_simulator
     vars  :
     - name    : use_pose
