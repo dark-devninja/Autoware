@@ -1,3 +1,7 @@
 <launch>
-  <node pkg="road_wizard" type="region_tlr" name="traffic_light_recognition"/>
+  <arg name="image_src" default="/image_raw"/>
+
+  <node pkg="road_wizard" type="region_tlr" name="traffic_light_recognition">
+    <param name="image_raw_topic" type="str" value="$(arg image_src)"/>
+  </node>
 </launch>
