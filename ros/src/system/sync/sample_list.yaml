@@ -1,4 +1,4 @@
-node_name: sync_server
+node_name: sync_car_obj_fusion
 
 req_pub_mode: 1
 #0:rapid mode(increase memory usage)
@@ -9,20 +9,17 @@ sched_policy: 1
 #2:rate monotonic
 short_rate: /image_raw
 
-sub1: /image_raw
-sub1_ringbuf: 3
-sub1_header: sensor_msgs/Image
+sub1: /obj_car/obj_label
+sub1_ringbuf: 10
+sub1_header: cv_tracker/obj_label
 
-sub2: /scan
-sub2_ringbuf: 12
-sub2_header: sensor_msgs/LaserScan
+sub2: /cluster_centroids
+sub2_ringbuf: 10
+sub2_header: lidar_tracker/centroids
 
-pub1: /sync_image_raw
+pub1: /obj_car/obj_label_
 
-pub2: /sync_scan
+pub2: /cluster_centroids_
 
-sync_sub1: /car_pixel_xy
-sync_sub1_header: libdpm_ocv/ImageObjects
-
-sync_sub2: /scan_image
-sync_sub2_header: scan2image/ScanImage
+sync_sub: obj_car/obj_pose
+sync_sub_header: visualization_msgs/MarkerArray
