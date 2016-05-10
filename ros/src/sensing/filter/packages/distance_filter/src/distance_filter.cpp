@@ -37,59 +37,45 @@
 
 ros::Publisher filtered_points_pub;
 
-static int sample_num = 3000;
+static int sample_num = 1000;
 
 static void scan_callback(const sensor_msgs::PointCloud2::ConstPtr& input)
 {
-    pcl::PointXYZ p;
     pcl::PointXYZ sampled_p;
     pcl::PointCloud<pcl::PointXYZ> scan;
-    pcl::PointCloud<pcl::PointXYZ> sampled_scan;
 
     pcl::fromROSMsg(*input, scan);
-    pcl::PointCloud<pcl::PointXYZ>::Ptr scan_ptr(new pcl::PointCloud<pcl::PointXYZ>(scan));
+//    pcl::PointCloud<pcl::PointXYZ>::Ptr scan_ptr(new pcl::PointCloud<pcl::PointXYZ>(scan));
     pcl::PointCloud<pcl::PointXYZ>::Ptr filtered_scan_ptr(new pcl::PointCloud<pcl::PointXYZ>());
+	filtered_scan_ptr->header = scan.header;
 
-	int points_num = scan.points.size();
-	double *w_point = new double[points_num];
-	double *w_cumulative = new double[points_num];
+	int points_num = scan.size();
+
 	double w_total = 0.0;
 	double w_step = 0.0;
-	int i = 0;
-	int m;
+	int m = 0;
 	double c = 0.0;
 
-//	current_scan_time = input->header.stamp;
-
 	for(pcl::PointCloud<pcl::PointXYZ>::const_iterator item = scan.begin(); item != scan.end(); item++){
-		// Calculate weight of each points.
-		w_point[i] = item->x*item->x + item->y*item->y + item->z*item->z;
-		w_cumulative[i] = w_total + w_point[i];
-		w_total += w_point[i];
-		i++;
+		w_total += item->x*item->x + item->y*item->y + item->z*item->z;
 	}
 	w_step = w_total / sample_num;
 
-	i = 0;
-	c = w_point[0];
-	std::cout << "points_num: " << points_num << std::endl;
+	pcl::PointCloud<pcl::PointXYZ>::const_iterator item= scan.begin();
 	for(m = 0; m < sample_num; m++){
-		while(c < w_step*(m+1)){
-			i++;
-			c += w_point[i];
+		while(m * w_step > c){
+			item++;
+			c += item->x*item->x + item->y*item->y + item->z*item->z;
 		}
-		if(i < points_num){
-//			std::cout << "scan.size() " << scan.size() << " i: " << i << std::endl;
-			filtered_scan_ptr->points.push_back(scan.at(i));
-		}
+		sampled_p.x = item->x;
+		sampled_p.y = item->y;
+		sampled_p.z = item->z;
+		filtered_scan_ptr->points.push_back(sampled_p);
 	}
-	std::cout << "i: " << i << std::endl;
 
-	filtered_scan_ptr->header.frame_id = scan.header.frame_id;
 	sensor_msgs::PointCloud2 filtered_msg;
 	pcl::toROSMsg(*filtered_scan_ptr, filtered_msg);
 	filtered_points_pub.publish(filtered_msg);
-
 }
 
 int main(int argc, char **argv)
