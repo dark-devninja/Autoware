@@ -85,7 +85,8 @@ static ros::Publisher ndmap_pub;
 static std::chrono::time_point<std::chrono::system_clock> matching_start, matching_end;
 static double exe_time = 0.0;
 
-static std::string _downsampler = "voxel_grid";
+std::string _downsampler = "voxel_grid";
+int _downsampler_num = 1;
 
 //double pose_mod(Posture *pose){
 void pose_mod(Posture *pose){
@@ -213,7 +214,6 @@ void points_callback(const pcl::PointCloud<pcl::PointXYZI>::ConstPtr& msg)
 
     	double dist=scan_points[j].x*scan_points[j].x + scan_points[j].y*scan_points[j].y + scan_points[j].z*scan_points[j].z;
     	if(dist<3*3)continue;
-    	if(scan_points[j].z>-1&&scan_points[j].z<0 && scan_points[j].y>-20&&scan_points[j].y<20)continue;
 
     	scan_points_weight[j]=1;
     	scan_points_totalweight+=scan_points_weight[j];
@@ -953,6 +953,12 @@ int main(int argc, char* argv[])
 
   private_nh.getParam("downsampler", _downsampler);
   std::cout << "Downsampler: " << _downsampler << std::endl;
+  if(_downsampler == "voxel_grid"){
+	  _downsampler_num = 1;
+  }
+  if(_downsampler == "distance"){
+	  _downsampler_num = 0;
+  }
 
   ndmap_pub = nh.advertise<sensor_msgs::PointCloud2>("/ndmap", 1000);
 
